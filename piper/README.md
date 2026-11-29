@@ -140,7 +140,9 @@ Bash  cat ~/.piper/abs/home/me/repo/tmp/x.md    runs on /home/me/repo/tmp/x.md
 - Any absolute path works except one with a `.git` or `..` segment.
   `PIPER_ABS_ROOT` moves the root.
 - A session or subagent started inside a linked worktree gets a two-line hint
-  about this at start.
+  about this at start, and so does a session right after it calls
+  `EnterWorktree`. Every other session gets one line that only applies once a
+  Write or Edit is refused, the way out for refusals no hook sees coming.
 - mcp-piper never grants permission. Outside bypass mode, add these allow
   rules (the Edit rule covers Write too):
 

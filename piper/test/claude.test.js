@@ -10,7 +10,7 @@ import {
   DECISION_WHEN_CHANGED, NUDGE_ROUTE, SAVE_ERROR_RESULTS,
 } from '../lib/claude.js';
 import { NUDGE_TEXT } from '../lib/core.js';
-import { absHint, stagingRoot } from '../lib/abs.js';
+import { absEscape, absHint, stagingRoot } from '../lib/abs.js';
 
 const bin = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'mcp-piper.js');
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -338,11 +338,11 @@ test('post: a clash in the plan writes nothing and gives an mcp-piper reason', (
 
 // -------------------------------------------------------------- start notes ---
 
-test('session-start and subagent-start add the memory note verbatim', () => {
+test('session-start and subagent-start add the memory note and the escape line outside a worktree', () => {
   const { state } = setup();
   for (const [event, name] of [['session-start', 'SessionStart'], ['subagent-start', 'SubagentStart']]) {
     const { out } = hook(event, { hook_event_name: name }, state);
-    assert.deepEqual(out, { hookSpecificOutput: { hookEventName: name, additionalContext: MEMORY_NOTE } });
+    assert.deepEqual(out, { hookSpecificOutput: { hookEventName: name, additionalContext: `${MEMORY_NOTE}\n${absEscape(stagingRoot(process.env))}` } });
   }
   assert.ok(MEMORY_NOTE.startsWith('mcp-piper is active for MCP tools.'));
   assert.ok(MEMORY_NOTE.endsWith('Details: the mcp-piper skill.'));
@@ -411,9 +411,16 @@ test('session-start and subagent-start add the staging hint only inside a linked
       assert.equal(inWt, `${MEMORY_NOTE}\n${absHint(stagingRoot(process.env))}`);
       for (const cwd of [repo, base, undefined]) {
         const plain = hook(event, { hook_event_name: name, cwd }, state).out.hookSpecificOutput.additionalContext;
-        assert.equal(plain, MEMORY_NOTE, `${event} at ${cwd}`);
+        assert.equal(plain, `${MEMORY_NOTE}\n${absEscape(stagingRoot(process.env))}`, `${event} at ${cwd}`);
       }
     }
+    const enter = (payload) => hook('enter-worktree', { hook_event_name: 'PostToolUse', tool_name: 'EnterWorktree', ...payload }, state).out;
+    assert.deepEqual(enter({ cwd: wt, tool_response: { worktreePath: wt } }),
+      { hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: absHint(stagingRoot(process.env)) } });
+    assert.ok(enter({ cwd: wt }), 'cwd alone is enough');
+    assert.equal(enter({ cwd: repo, tool_response: { worktreePath: repo } }), null, 'not a linked worktree');
+    assert.equal(hook('enter-worktree', { hook_event_name: 'PostToolUse', tool_name: 'Bash', cwd: wt }, state).out, null, 'other tools');
+    assert.equal(hook('enter-worktree', 'not json', state).out, null, 'bad payload');
     git(repo, 'worktree', 'remove', '--force', wt);
   } finally {
     rmSync(base, { recursive: true, force: true });

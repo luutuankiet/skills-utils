@@ -9,7 +9,7 @@ import {
 } from './core.js';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 import { mermaidEnabled, processBatch } from './mermaid.js';
-import { absHint, stagingRoot } from './abs.js';
+import { absEscape, absHint, stagingRoot } from './abs.js';
 import { inLinkedWorktree } from './worktree.js';
 import { PIPE_KEY, parsePipe, runPre, runPost } from './pipe.js';
 
@@ -245,13 +245,31 @@ export function failure(ev) {
 /**
  * The start-of-session note. Inside a linked git worktree, Claude Code refuses
  * writes outside it, so the note adds the staging-path hint on its own lines.
+ * Anywhere else it adds one line that applies only once a write is refused.
  */
 export function startNote(ev) {
   try {
-    if (!inLinkedWorktree(ev && ev.cwd)) return MEMORY_NOTE;
-    return `${MEMORY_NOTE}\n${absHint(stagingRoot(process.env))}`;
+    const root = stagingRoot(process.env);
+    if (!inLinkedWorktree(ev && ev.cwd)) return `${MEMORY_NOTE}\n${absEscape(root)}`;
+    return `${MEMORY_NOTE}\n${absHint(root)}`;
   } catch {
     return MEMORY_NOTE;
+  }
+}
+
+/**
+ * PostToolUse on EnterWorktree: the session moved into a worktree after its
+ * start note was written, so it gets the full staging hint now. ev.cwd is
+ * already the new worktree when this runs.
+ */
+export function enterWorktree(ev) {
+  try {
+    if (!ev || ev.tool_name !== 'EnterWorktree') return null;
+    const wt = (ev.tool_response && ev.tool_response.worktreePath) || ev.cwd;
+    if (!inLinkedWorktree(wt)) return null;
+    return { hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: absHint(stagingRoot(process.env)) } };
+  } catch {
+    return null;
   }
 }
 
@@ -289,5 +307,6 @@ export const HANDLERS = {
   'post-failure': failure,
   'session-start': sessionStart,
   'subagent-start': subagentStart,
+  'enter-worktree': enterWorktree,
   messagedisplay: messageDisplay,
 };

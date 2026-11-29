@@ -1,7 +1,7 @@
 ---
 title: mcp-piper
 covers: where mcp-piper expands @file pointers, routes worktree agents' Read, Write, Edit and Bash through ~/.piper/abs staging paths, handles _save_to, saves a tool result and builds the stub, carries state between the pre and post hooks, adds mermaid.live links under mermaid blocks on screen, wires the Claude Code hooks, and runs doctor or the nested lab tests
-verified: 2026-11-11
+verified: 2026-11-29
 ---
 
 # mcp-piper
@@ -78,7 +78,10 @@ other worktrees. `~/.piper/abs/<absolute path>` (root moved by
    paths in the command through `updatedInput`.
 4. No handler sends `permissionDecision: allow`; the user's rules decide.
 5. `sessionStart` / `subagentStart` in `claude.js` add `absHint` after the
-   session note when `inLinkedWorktree(ev.cwd)` is true.
+   session note when `inLinkedWorktree(ev.cwd)` is true, and the one-line
+   `absEscape` otherwise. `enterWorktree` (a `PostToolUse` hook on
+   `EnterWorktree`) adds `absHint` when the session moves into a worktree.
+   `docs/adr/0005-every-agent-hears-of-the-staging-path.md` says why.
 
 ## Where things live
 
@@ -106,7 +109,7 @@ other worktrees. `~/.piper/abs/<absolute path>` (root moved by
 | `piper/lib/abs.js` | 86-150 | `checkEdit` (unique or `replace_all`, CRLF files, no regex), `rewriteCommand` for Bash, and the hint text `absHint` |
 | `piper/lib/abs.js` | 152-300 | `handlePre` and `handlePost`: the per-tool table above, why no allow is sent, and why staging is copied only when it differs |
 | `piper/lib/worktree.js` | 1-40 | `inLinkedWorktree`: walks up to `.git` with no subprocess; a file pointing into `.git/worktrees/<name>` counts, a submodule does not |
-| `piper/lib/claude.js` | 217-232 | `startNote`: the session note plus the staging hint inside a linked worktree |
+| `piper/lib/claude.js` | 245-279 | `startNote`: the session note plus the staging hint inside a linked worktree, the escape line elsewhere; `enterWorktree`: the hint after `EnterWorktree` |
 | `piper/lib/mermaid.js` | 18-51 | `MCP_PIPER_MERMAID` and `MCP_PIPER_MERMAID_WAIT_MS`, `mermaidLiveUrl` (JSON, zlib level 9, base64url without padding) and `decodeMermaidUrl` |
 | `piper/lib/mermaid.js` | 53-146 | the fence scanner: `scanLine` tracks fences of every language so a mermaid opener inside a `markdown` fence is content, `closeFence` links a non-empty body, `scanDelta` inserts links per batch, carries a stray partial line, and links a fence still open at `final` |
 | `piper/lib/mermaid.js` | 148-203 | per-batch state files under `<state dir>/mermaid/`: `takePrevState` (wait, read, delete, `{lost: true}` on timeout), `putState` (temp file, then rename), `sweepMermaidState` (24 hours, run on batch 0 only) |

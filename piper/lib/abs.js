@@ -149,6 +149,16 @@ export function absHint(root = stagingRoot({})) {
 
 export const ABS_HINT = absHint(DEFAULT_ROOT());
 
+/**
+ * One line for agents not known to be in a worktree. It names the refusal, so
+ * an agent whose writes go through never acts on it; it is the way out for
+ * refusals no hook sees coming.
+ */
+export function absEscape(root = stagingRoot({})) {
+  const shown = root === DEFAULT_ROOT() ? '~/.piper/abs' : root;
+  return `If Claude Code refuses a Write or Edit because the file is outside your working directory or worktree, use ${shown}/<absolute path> instead (e.g. ${shown}/home/me/repo/notes.md): Read it there first, then Edit or Write that same path.`;
+}
+
 // ------------------------------------------------------------------ handlers ---
 
 const FILE_TOOLS = new Set(['Read', 'Write', 'Edit']);

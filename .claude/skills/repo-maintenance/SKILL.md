@@ -41,6 +41,7 @@ it with a new one rather than editing it.
 - [mcp-piper moves bytes; servers understand formats](../../../docs/adr/0002-mcp-piper-moves-bytes-not-formats.md)
 - [Mermaid diagrams get a display-only editor link, built offline, inside mcp-piper](../../../docs/adr/0003-mermaid-links-are-display-only.md)
 - [Worktree agents write elsewhere through a full-path staging folder, with Edit replayed](../../../docs/adr/0004-worktree-writes-go-through-a-full-path-staging-folder.md)
+- [Every agent hears of the staging path, worded by what is known about it](../../../docs/adr/0005-every-agent-hears-of-the-staging-path.md)
 
 <!-- END GENERATED INDEX -->
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Entry point for the mcp-piper hooks and the `doctor` check.
 //
-//   mcp-piper hook pre|post|post-failure|session-start|subagent-start|messagedisplay   (stdin: hook JSON)
+//   mcp-piper hook pre|post|post-failure|session-start|subagent-start|enter-worktree|messagedisplay   (stdin: hook JSON)
 //   mcp-piper doctor
 //   mcp-piper --version
 //
