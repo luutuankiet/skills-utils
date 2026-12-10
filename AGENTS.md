@@ -11,10 +11,6 @@ packages from the same tree:
   Its `gh-doc` snippet targets one Google Docs MCP server that is not public,
   not the official one; what a port needs is in
   `skills/mcp-piper/gh-docs-bridge.md`, "Porting to another Docs server".
-- **pair-programming** (`hooks/pair-programming.mjs`, skill
-  `skills/pair-programming/`, plugin only): off until the user runs
-  `/pair-programming on` in a git repo; then the main agent gets the exact diff
-  of every edit the user or a subagent makes, labelled by who made it.
 
 ## Hard constraints
 
@@ -32,8 +28,6 @@ packages from the same tree:
 .claude-plugin/plugin.json  plugin manifest, lists shipped skills
 hooks/hooks.json            mcp-piper hooks and the nested-context hook, run with node
 hooks/nested-context.mjs    session and subagent start: peek.sh --nested as hook JSON
-hooks/pair-programming.mjs  /pair-programming on: diffs of user and subagent edits
-hooks/test/                 pair-programming played against a scratch repo
 cli/bin/peek.js             picks local, ssh or git mode
 cli/lib/peek.sh             the peeking itself
 cli/lib/modes.js            target detection, clone cache
@@ -51,7 +45,6 @@ piper/test/lab/             nested real sessions, cost model calls
 ```
 cd cli && npm test      # no network
 cd piper && npm test    # unit tests only, never the lab runs
-node --test hooks/test/*.test.mjs   # pair-programming, no network
 node piper/test/lab/run-nested.mjs --list   # by hand, costs model calls
 scripts/gen-docs-index.sh [--check]
 ```
