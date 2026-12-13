@@ -7,10 +7,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   mermaidLiveUrl, decodeMermaidUrl, scanDelta, newState, mermaidStateDir, sweepMermaidState,
-} from '../lib/mermaid.js';
-import { messageDisplay } from '../lib/claude.js';
+} from './mermaid.js';
+import { messageDisplay } from './hook.js';
 
-const bin = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'mcp-piper.js');
+const bin = join(dirname(fileURLToPath(import.meta.url)), 'hook.js');
 
 let seq = 0;
 function setup() {
@@ -24,7 +24,7 @@ const ev = (message_id, index, final, delta) => ({ hook_event_name: 'MessageDisp
 
 /** Run the real bin on one batch; returns displayContent, or null when it printed nothing. */
 function hook(payload, state, extra) {
-  const res = spawnSync(process.execPath, [bin, 'hook', 'messagedisplay'], {
+  const res = spawnSync(process.execPath, [bin], {
     input: typeof payload === 'string' ? payload : JSON.stringify(payload),
     encoding: 'utf8',
     env: env(state, extra),
@@ -35,7 +35,7 @@ function hook(payload, state, extra) {
 
 function hookAsync(payload, state, extra) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [bin, 'hook', 'messagedisplay'], { env: env(state, extra) });
+    const child = spawn(process.execPath, [bin], { env: env(state, extra) });
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.on('error', reject);
@@ -136,7 +136,7 @@ test('malformed stdin or missing fields: no output, exit 0', () => {
     { message_id: id, index: -1, final: true, delta: body },
     { message_id: id, index: '0', final: true, delta: body },
     { message_id: id, index: 0, final: 'yes', delta: body }]) {
-    const res = spawnSync(process.execPath, [bin, 'hook', 'messagedisplay'], {
+    const res = spawnSync(process.execPath, [bin], {
       input: typeof p === 'string' ? p : JSON.stringify(p), encoding: 'utf8', env: env(state),
     });
     assert.equal(res.status, 0);

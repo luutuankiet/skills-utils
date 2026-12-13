@@ -1,5 +1,7 @@
 # Mermaid diagrams get a display-only editor link, built offline, inside mcp-piper
 
+> **Archived 2026-12-13.** The hook is no longer registered by the plugin. Claude Code keeps only one `MessageDisplay` hook's replacement per chunk, so two display hooks on one host erase each other's edits. The code is in `archive/mermaid-display/`, with how to turn it on yourself.
+
 A mermaid block in a Claude Code terminal shows as source text, and a reader has
 no quick way to see the diagram. The alternatives considered were rendering the
 diagram inline in the terminal, sending it to a hosted renderer or a

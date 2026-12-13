@@ -13,7 +13,7 @@
 import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deflateSync, inflateSync } from 'node:zlib';
-import { stateDir, STATE_MAX_AGE_MS } from './core.js';
+import { stateDir, STATE_MAX_AGE_MS } from '../../piper/lib/core.js';
 
 export const WAIT_MS = 3000;
 export const POLL_MS = 20;

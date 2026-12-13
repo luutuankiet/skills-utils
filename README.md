@@ -96,10 +96,8 @@ the server:
 - **Download.** A top-level `"_save_to": "<path>"` is removed before the server
   sees the call; the result is saved to that path (images to files beside it)
   and the agent gets a short stub with paths, sizes and hashes instead.
-- **Mermaid links.** A display-only hook adds `↳ open diagram N` under every
-  mermaid block in an assistant message, linking to the diagram in the
-  mermaid.live editor. The model never sees it; `MCP_PIPER_MERMAID=0` turns
-  it off.
+- **Mermaid links (archived).** The display hook that linked mermaid blocks to
+  mermaid.live is no longer registered; see `archive/mermaid-display/`.
 - **Worktree writes.** An agent isolated in a git worktree is refused Write
   and Edit on the main checkout and on other worktrees. Through
   `~/.piper/abs/<absolute path>` it can Read, Edit and Write any such file:
